@@ -1,4 +1,6 @@
 import { useState } from "react";
+import TravelHero from "./TravelHero.jsx";
+import DestinationSection from "./DestinationSection.jsx";
 import EmptyState from "./EmptyState.jsx";
 import FilterPanel from "./FilterPanel.jsx";
 import HotelCard from "./HotelCard.jsx";
@@ -38,22 +40,25 @@ function hotelMatchesFilters(hotel, filters, favoriteIds, priceRangeError) {
   const matchesSearch =
     hotel.city.toLowerCase().includes(searchText) ||
     hotel.location.toLowerCase().includes(searchText);
-  const matchesPrice =
-    (filters.minimumPrice === "" ||
-      hotel.pricePerNight >= Number(filters.minimumPrice)) &&
-    (filters.maximumPrice === "" ||
-      hotel.pricePerNight <= Number(filters.maximumPrice));
-  const matchesFavorite =
-    !filters.showFavoritesOnly || favoriteIds.includes(hotel.id);
+  const matchesCategory = filters.category === "All" || hotel.category === filters.category;
+  const matchesRating = hotel.rating >= Number(filters.minimumRating);
+  const matchesAmenity = filters.amenity === "All" || hotel.amenities.includes(filters.amenity);
+  const matchesMinimumPrice =
+    filters.minimumPrice === "" || hotel.pricePerNight >= Number(filters.minimumPrice);
+  const matchesMaximumPrice =
+    filters.maximumPrice === "" || hotel.pricePerNight <= Number(filters.maximumPrice);
+  const matchesGuestCount = hotel.maxGuests >= Number(filters.guestCount);
+  const matchesFavorite = !filters.showFavoritesOnly || favoriteIds.includes(hotel.id);
 
   return (
     !priceRangeError &&
     matchesSearch &&
-    (filters.category === "All" || hotel.category === filters.category) &&
-    hotel.rating >= Number(filters.minimumRating) &&
-    (filters.amenity === "All" || hotel.amenities.includes(filters.amenity)) &&
-    matchesPrice &&
-    hotel.maxGuests >= Number(filters.guestCount) &&
+    matchesCategory &&
+    matchesRating &&
+    matchesAmenity &&
+    matchesMinimumPrice &&
+    matchesMaximumPrice &&
+    matchesGuestCount &&
     matchesFavorite
   );
 }
@@ -101,6 +106,24 @@ function getPriceRangeError(filters) {
   return "";
 }
 
+// Both featured and filtered stays use the same cards.
+function HotelGrid({ hotels, favoriteIds, onToggleFavorite, onOpenDetails, onBook }) {
+  return (
+    <div className="hotel-grid">
+      {hotels.map((hotel) => (
+        <HotelCard
+          key={hotel.id}
+          hotel={hotel}
+          isFavorite={favoriteIds.includes(hotel.id)}
+          onToggleFavorite={onToggleFavorite}
+          onOpenDetails={onOpenDetails}
+          onBook={onBook}
+        />
+      ))}
+    </div>
+  );
+}
+
 // This component shows either matching cards or the friendly empty state.
 function HotelResults({
   visibleHotels,
@@ -118,19 +141,13 @@ function HotelResults({
 
   return (
     <>
-      <div className="hotel-grid">
-        {/* Each matching data item is passed to one reusable hotel card. */}
-        {visibleHotels.map((hotel) => (
-          <HotelCard
-            key={hotel.id}
-            hotel={hotel}
-            isFavorite={favoriteIds.includes(hotel.id)}
-            onToggleFavorite={onToggleFavorite}
-            onOpenDetails={onOpenDetails}
-            onBook={onBook}
-          />
-        ))}
-      </div>
+      <HotelGrid
+        hotels={visibleHotels}
+        favoriteIds={favoriteIds}
+        onToggleFavorite={onToggleFavorite}
+        onOpenDetails={onOpenDetails}
+        onBook={onBook}
+      />
       {visibleHotels.length < matchingCount && (
         <button
           className="button button-outline load-more"
@@ -176,12 +193,29 @@ function HotelList({
   );
   const visibleHotels = sortedHotels.slice(0, visibleCount);
   const featuredHotels = hotels.filter((hotel) => hotel.featured);
+  const heroStay = featuredHotels[0] || hotels[0];
+  const destinations = [...new Set(hotels.map(hotel => hotel.city))];
+  const [showAllDestinations, setShowAllDestinations] = useState(false);
+  const hasFilters = Object.keys(INITIAL_FILTERS).some(
+    (key) => filters[key] !== INITIAL_FILTERS[key],
+  );
+
+  // Every filter change starts the stay list from its first nine results.
+  const updateFilter = (name, value) => {
+    setFilters((previous) => ({ ...previous, [name]: value }));
+    setVisibleCount(9);
+  };
+
+  const chooseDestination = (city) => {
+    updateFilter("search", city);
+    document.getElementById("available-stays")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   // This handler saves a filter input and resets the load-more count.
   const handleFilterChange = (event) => {
     const { name, type, value, checked } = event.target;
-    setFilters({ ...filters, [name]: type === "checkbox" ? checked : value });
-    setVisibleCount(9);
+    const filterValue = type === "checkbox" ? checked : value;
+    updateFilter(name, filterValue);
   };
 
   // This handler restores every filter and both dates to their starting values.
@@ -194,9 +228,14 @@ function HotelList({
 
   // This handler saves a favourite toggle to state and browser storage.
   const handleFavoriteToggle = (hotelId) => {
-    const nextFavoriteIds = favoriteIds.includes(hotelId)
-      ? favoriteIds.filter((savedId) => savedId !== hotelId)
-      : [...favoriteIds, hotelId];
+    const alreadyFavorite = favoriteIds.includes(hotelId);
+    let nextFavoriteIds;
+
+    if (alreadyFavorite) {
+      nextFavoriteIds = favoriteIds.filter((savedId) => savedId !== hotelId);
+    } else {
+      nextFavoriteIds = [...favoriteIds, hotelId];
+    }
     const hotel = hotels.find((item) => item.id === hotelId);
     setFavoriteIds(nextFavoriteIds);
     try {
@@ -234,35 +273,7 @@ function HotelList({
       id="stays"
       tabIndex="-1"
     >
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">Thoughtful stays, wherever you go</p>
-          <h1 id="home">Find a place to feel at home.</h1>
-        </div>
-        <p>Explore a hand-picked collection of simulated stays across India.</p>
-      </div>
-      {featuredHotels.length > 0 && (
-        <section className="featured-section" aria-labelledby="featured-heading">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">A few guest favourites</p>
-              <h2 id="featured-heading">Featured stays</h2>
-            </div>
-          </div>
-          <div className="hotel-grid">
-            {featuredHotels.map((hotel) => (
-              <HotelCard
-                key={hotel.id}
-                hotel={hotel}
-                isFavorite={favoriteIds.includes(hotel.id)}
-                onToggleFavorite={handleFavoriteToggle}
-                onOpenDetails={onOpenDetails}
-                onBook={onBook}
-              />
-            ))}
-          </div>
-        </section>
-      )}
+      <TravelHero hotel={heroStay} onOpenDetails={onOpenDetails} />
       <SearchPanel
         search={filters.search}
         checkIn={checkIn}
@@ -283,13 +294,54 @@ function HotelList({
         onChange={handleFilterChange}
         onReset={handleResetFilters}
       />
+      <div className="travel-category-tabs nav nav-pills" aria-label="Stay type">
+        {categories.map((category) => (
+          <button
+            key={category}
+            type="button"
+            className={`nav-link ${filters.category === category ? "active" : ""}`}
+            aria-pressed={filters.category === category}
+            onClick={() => updateFilter("category", category)}
+          >
+            {category === "All" ? "All stays" : category}
+          </button>
+        ))}
+      </div>
+      {!hasFilters && (
+        <>
+          <DestinationSection
+            hotels={hotels}
+            destinations={destinations}
+            showAll={showAllDestinations}
+            onToggleAll={() => setShowAllDestinations(!showAllDestinations)}
+            onChoose={chooseDestination}
+          />
+          {featuredHotels.length > 0 && (
+            <section className="featured-section" aria-labelledby="featured-heading">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">A few guest favourites</p>
+                  <h2 id="featured-heading">Featured stays</h2>
+                </div>
+              </div>
+              <HotelGrid
+                hotels={featuredHotels.slice(0, 3)}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={handleFavoriteToggle}
+                onOpenDetails={onOpenDetails}
+                onBook={onBook}
+              />
+            </section>
+          )}
+        </>
+      )}
       <ListingStats totalHotels={hotels.length} visibleHotels={sortedHotels} />
       {favoriteStorageError && (
         <p className="field-error" role="alert" aria-live="polite">
           {favoriteStorageError}
         </p>
       )}
-      <div className="results-heading" aria-live="polite">
+      <div id="available-stays" className="results-heading" aria-live="polite">
         <h2>Available stays</h2>
         <p>
           Showing {visibleHotels.length} of {sortedHotels.length} matching stays

@@ -1,0 +1,202 @@
+[
+  {
+    "id": 1,
+    "slug": "kochi",
+    "landmark": "Chinese fishing nets",
+    "source": "https://commons.wikimedia.org/wiki/File:Kochi,_Fishing_nets_at_sunset,_Kerala,_India.jpg",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 2,
+    "slug": "kozhikode",
+    "landmark": "Kozhikode Beach",
+    "source": "https://commons.wikimedia.org/wiki/File:Kozhikode_Beach_Coastline.jpg",
+    "author": "Sulyab Thottungal",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 3,
+    "slug": "munnar",
+    "landmark": "Munnar hill town",
+    "source": "https://commons.wikimedia.org/wiki/File:Munnar_Overview.jpg",
+    "author": "Kondephy",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 4,
+    "slug": "alappuzha",
+    "landmark": "Alappuzha backwaters",
+    "source": "https://commons.wikimedia.org/wiki/File:Alappuzha_Boat_Beauty_W.jpg",
+    "author": "Augustus Binu/ facebook",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 5,
+    "slug": "jaipur",
+    "landmark": "Hawa Mahal",
+    "source": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_(July_2022)_-_img_01.jpg",
+    "author": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 6,
+    "slug": "goa",
+    "landmark": "Sinquerim Beach",
+    "source": "https://commons.wikimedia.org/wiki/File:Sinquerim_Beach_from_the_fort_during_Sunset.jpg",
+    "author": "iMahesh",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 7,
+    "slug": "bengaluru",
+    "landmark": "Cubbon Park",
+    "source": "https://commons.wikimedia.org/wiki/File:Cubbon_Park_W.jpg",
+    "author": "Augustus Binu/ facebook",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 8,
+    "slug": "wayanad",
+    "landmark": "Banasura Sagar Dam",
+    "source": "https://commons.wikimedia.org/wiki/File:Banasurasagar_Main_Dam.jpg",
+    "author": "KSEB",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 9,
+    "slug": "thrissur",
+    "landmark": "Vadakkunnathan Temple",
+    "source": "https://commons.wikimedia.org/wiki/File:%E0%B4%B5%E0%B4%9F%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%81%E0%B4%82%E0%B4%A8%E0%B4%BE%E0%B4%A5%E0%B4%95%E0%B5%8D%E0%B4%B7%E0%B5%87%E0%B4%A4%E0%B5%8D%E0%B4%B0%E0%B4%82-%E0%B4%A4%E0%B5%86%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B5%87%E0%B4%97%E0%B5%8B%E0%B4%AA%E0%B5%81%E0%B4%B0%E0%B4%82.jpg",
+    "author": "Challiyan at Malayalam Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 10,
+    "slug": "mumbai",
+    "landmark": "Gateway of India",
+    "source": "https://commons.wikimedia.org/wiki/File:Gateway_of_India_Port_Mumbai_2.jpg",
+    "author": "Gannu03",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 11,
+    "slug": "rishikesh",
+    "landmark": "Lakshman Jhula",
+    "source": "https://commons.wikimedia.org/wiki/File:Rishikesh-Lakshman_Jhula_by_Kaustubh_Nayyar.jpg",
+    "author": "KaustubhNayyar",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 12,
+    "slug": "shimla",
+    "landmark": "The Ridge",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Ridge_Shimla_5.jpg",
+    "author": "Virusism",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 13,
+    "slug": "pune",
+    "landmark": "Shaniwar Wada",
+    "source": "https://commons.wikimedia.org/wiki/File:Front_view_of_Shaniwar_Wada_illuminated.jpg",
+    "author": "DesiBoy101",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 14,
+    "slug": "jaisalmer",
+    "landmark": "Jaisalmer Fort",
+    "source": "https://commons.wikimedia.org/wiki/File:Jaisalmer_Fort.jpg",
+    "author": "Adrian Sulc",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 15,
+    "slug": "chennai",
+    "landmark": "Marina Beach",
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_-_bird%27s-eye_view.jpg",
+    "author": "SlowPhoton",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 16,
+    "slug": "udaipur",
+    "landmark": "Lake Pichola",
+    "source": "https://commons.wikimedia.org/wiki/File:Udaipur_Lake_India.JPG",
+    "author": "Uri Sittan Tripo",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 17,
+    "slug": "delhi",
+    "landmark": "India Gate",
+    "source": "https://commons.wikimedia.org/wiki/File:India_Gate_(All_India_War_Memorial).jpg",
+    "author": "Quintin Soloviev",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 18,
+    "slug": "lakshadweep",
+    "landmark": "Agatti Island",
+    "source": "https://commons.wikimedia.org/wiki/File:Agatti_Airstrip.jpg",
+    "author": "Julio",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 19,
+    "slug": "ooty",
+    "landmark": "Ooty Lake",
+    "source": "https://commons.wikimedia.org/wiki/File:Ooty_lake.jpg",
+    "author": "Vinayaraj",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "modifications": "Resized and converted to WebP"
+  },
+  {
+    "id": 20,
+    "slug": "kochi-marine-drive",
+    "landmark": "Marine Drive",
+    "source": "https://commons.wikimedia.org/wiki/File:Musical-walkway.jpg",
+    "author": "Deepak (http://deepakp7.googlepages.com)",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "modifications": "Resized and converted to WebP"
+  }
+]

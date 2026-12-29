@@ -1,8 +1,9 @@
 import { formatRupees } from "../utils/format.js";
+import { getBookingStatus, canChangeBookingStatus } from "../utils/bookings.js";
 
 // This component displays one saved simulation and handles its cancel button.
 function SavedBooking({ booking, onCancel }) {
-  // This handler removes only the booking shown in this article.
+  // This handler cancels only the booking shown in this article.
   const handleCancelClick = () => {
     onCancel(booking.reference);
   };
@@ -17,17 +18,37 @@ function SavedBooking({ booking, onCancel }) {
           {booking.numberOfGuests === 1 ? "guest" : "guests"}
         </p>
         <p>
-          {booking.roomType} · {formatRupees(booking.total)}
+          {booking.roomType} · {booking.nights} nights · {formatRupees(booking.total)}
         </p>
+        <p>Status: <strong>{getBookingStatus(booking)}</strong></p>
+        <details className="booking-details">
+          <summary>View booking details</summary>
+          <p>Guest: {booking.guestName}</p>
+          <p>Email: {booking.email}</p>
+          <p>Phone: {booking.phone}</p>
+          <p>Room price: {formatRupees(booking.base || 0)}</p>
+          <p>Discount: {formatRupees(booking.discount || 0)} · Tax: {formatRupees(booking.tax || 0)}</p>
+          <p>Total: {formatRupees(booking.total)}</p>
+          {booking.statusHistory?.length > 0 && (
+            <>
+              <p><strong>Status history</strong></p>
+              {booking.statusHistory.map((entry, index) => (
+                <p key={index}>{entry.status} · {new Date(entry.date).toLocaleString("en-IN")}</p>
+              ))}
+            </>
+          )}
+        </details>
       </div>
-      <button
-        className="button button-outline"
-        type="button"
-        aria-label={`Cancel simulated booking ${booking.reference}`}
-        onClick={handleCancelClick}
-      >
-        Cancel
-      </button>
+      {canChangeBookingStatus(booking) && (
+        <button
+          className="button button-outline"
+          type="button"
+          aria-label={`Cancel simulated booking ${booking.reference}`}
+          onClick={handleCancelClick}
+        >
+          Cancel
+        </button>
+      )}
     </article>
   );
 }

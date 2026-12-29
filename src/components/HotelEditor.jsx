@@ -86,13 +86,15 @@ function HotelEditor({ hotel, onSave, onCancel }) {
     ) {
       nextErrors.availableRooms = "Enter zero or a positive whole number.";
     }
-    try {
-      const imageUrl = new URL(values.image);
-      if (!["http:", "https:"].includes(imageUrl.protocol)) {
-        nextErrors.image = "Use an HTTP or HTTPS image URL.";
+    if (!/^\/(destination-photos\/[a-z-]+|stay-photos\/stay-\d+)\.webp$/.test(values.image.trim())) {
+      try {
+        const imageUrl = new URL(values.image);
+        if (!["http:", "https:"].includes(imageUrl.protocol)) {
+          nextErrors.image = "Use an HTTP or HTTPS image URL.";
+        }
+      } catch {
+        nextErrors.image = "Enter a valid image URL.";
       }
-    } catch {
-      nextErrors.image = "Enter a valid image URL.";
     }
     if (!values.roomTypes.trim()) {
       nextErrors.roomTypes = "Enter at least one room type.";

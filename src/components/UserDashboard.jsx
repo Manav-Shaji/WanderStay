@@ -1,11 +1,18 @@
 import { Link } from "react-router-dom";
 import { formatRupees } from "../utils/format.js";
+import { getBookingStatus } from "../utils/bookings.js";
 
 function UserDashboard({ user, bookings }) {
-  const totalSpent = bookings.reduce(
+  const activeBookings = bookings.filter((booking) => getBookingStatus(booking) !== "CANCELLED");
+  const totalSpent = activeBookings.reduce(
     (total, booking) => total + Number(booking.total || 0),
     0,
   );
+  const totalNights = activeBookings.reduce(
+    (total, booking) => total + Number(booking.nights || 0),
+    0,
+  );
+  const cancelledBookings = bookings.length - activeBookings.length;
   const recentBookings = bookings.slice(0, 3);
 
   return (
@@ -21,7 +28,15 @@ function UserDashboard({ user, bookings }) {
         </article>
         <article className="dashboard-stat">
           <strong>{formatRupees(totalSpent)}</strong>
-          <span>Simulated total</span>
+          <span>Active simulated total</span>
+        </article>
+        <article className="dashboard-stat">
+          <strong>{totalNights}</strong>
+          <span>Nights booked</span>
+        </article>
+        <article className="dashboard-stat">
+          <strong>{cancelledBookings}</strong>
+          <span>Cancelled bookings</span>
         </article>
       </section>
       <section className="dashboard-recent">
@@ -38,7 +53,8 @@ function UserDashboard({ user, bookings }) {
                 <div>
                   <p className="eyebrow">{booking.reference}</p>
                   <h3>{booking.hotel.name}</h3>
-                  <p>{booking.checkIn} to {booking.checkOut}</p>
+                  <p>{booking.checkIn} to {booking.checkOut} · {booking.roomType}</p>
+                  <p>Status: <strong>{getBookingStatus(booking)}</strong></p>
                 </div>
                 <strong>{formatRupees(booking.total)}</strong>
               </article>

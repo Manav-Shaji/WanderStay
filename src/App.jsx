@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Link,
+  Outlet,
   Route,
   Routes,
 } from "react-router-dom";
@@ -8,14 +9,15 @@ import AccountPage from "./components/AccountPage.jsx";
 import AdminDashboard from "./components/AdminDashboard.jsx";
 import BookingConfirmation from "./components/BookingConfirmation.jsx";
 import BookingForm from "./components/BookingForm.jsx";
+import DashboardLayout from "./components/DashboardLayout.jsx";
 import HotelDetails from "./components/HotelDetails.jsx";
 import HotelList from "./components/HotelList.jsx";
 import MyBookings from "./components/MyBookings.jsx";
-import Navbar from "./components/Navbar.jsx";
+import PublicLayout from "./components/PublicLayout.jsx";
 import ProfilePage from "./components/ProfilePage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import UserDashboard from "./components/UserDashboard.jsx";
-import hotelsData from "./data/hotels.js";
+import { loadHotels, isValidUser, isValidBooking } from "./utils/storedData.js";
 import {
   loadStoredArray,
   loadStoredText,
@@ -23,57 +25,23 @@ import {
   saveStoredValue,
 } from "./utils/localStorage.js";
 import { getDateOffset, getDateValidationError } from "./utils/dates.js";
+import {
+  canManageHotel,
+  canManageBooking,
+  isOwnBooking,
+  changeBookingStatus,
+} from "./utils/bookings.js";
 
-function isValidHotel(hotel) {
-  return (
-    hotel !== null &&
-    typeof hotel === "object" &&
-    Number.isInteger(hotel.id) &&
-    typeof hotel.name === "string" &&
-    typeof hotel.city === "string" &&
-    typeof hotel.location === "string" &&
-    Number.isFinite(hotel.pricePerNight) &&
-    Number.isFinite(hotel.rating) &&
-    Number.isInteger(hotel.maxGuests) &&
-    hotel.maxGuests > 0 &&
-    Number.isInteger(hotel.availableRooms) &&
-    hotel.availableRooms >= 0 &&
-    Array.isArray(hotel.amenities) &&
-    Array.isArray(hotel.roomTypes)
-  );
-}
-
-function isValidUser(user) {
-  return (
-    user !== null &&
-    typeof user === "object" &&
-    typeof user.fullName === "string" &&
-    typeof user.email === "string" &&
-    typeof user.password === "string" &&
-    ["admin", "seller", "guest"].includes(user.role) &&
-    ["Active", "Inactive"].includes(user.status)
-  );
-}
-
-function isValidBooking(booking) {
-  return (
-    booking !== null &&
-    typeof booking === "object" &&
-    typeof booking.reference === "string" &&
-    booking.hotel !== null &&
-    typeof booking.hotel === "object" &&
-    typeof booking.email === "string"
-  );
-}
-
-function loadHotels() {
-  return loadStoredArray("wanderstay-hotels", hotelsData, isValidHotel).map(
-    (hotel) => ({
-      ...hotel,
-      featured: Boolean(hotel.featured),
-      isAvailable: hotel.isAvailable !== false,
-    }),
-  );
+// Check old bookings too: deleting a stay must not let its ID be reused.
+function getNextHotelId(hotels, bookings) {
+  let highestId = 0;
+  for (const booking of bookings) {
+    highestId = Math.max(highestId, Number(booking.hotel.id) || 0);
+  }
+  for (const hotel of hotels) {
+    highestId = Math.max(highestId, hotel.id);
+  }
+  return highestId + 1;
 }
 
 function createBookingReference() {
@@ -156,7 +124,16 @@ function App() {
     return savedTheme === "dark" ? "dark" : "light";
   });
   const [storageMessage, setStorageMessage] = useState("");
-  const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [feedbackMessage, setFeedbackMessageState] = useState("");
+  const feedbackTimer = useRef(null);
+  // A new toast resets the timer so messages always have two seconds on screen.
+  const showFeedback = (message) => {
+    clearTimeout(feedbackTimer.current);
+    setFeedbackMessageState(message);
+    if (message) {
+      feedbackTimer.current = setTimeout(() => setFeedbackMessageState(""), 2000);
+    }
+  };
   const [checkIn, setCheckIn] = useState(getDateOffset(0));
   const [checkOut, setCheckOut] = useState(getDateOffset(1));
   const [selectedHotel, setSelectedHotel] = useState(null);
@@ -170,10 +147,7 @@ function App() {
   );
   const userBookings = currentUser
     ? bookings
-        .filter((booking) => {
-          const bookingEmail = booking.accountEmail || booking.email;
-          return bookingEmail.trim().toLowerCase() === currentUser.email;
-        })
+        .filter((booking) => isOwnBooking(currentUser, booking))
         .sort((first, second) =>
           (second.checkIn || "").localeCompare(first.checkIn || ""),
         )
@@ -215,7 +189,7 @@ function App() {
       setStorageMessage,
       "The account was created for this session, but could not be saved in this browser.",
     );
-    setFeedbackMessage("Account created. Log in to continue.");
+    showFeedback("Account created. Log in to continue.");
     return { success: true };
   };
 
@@ -237,8 +211,8 @@ function App() {
         ? ""
         : "You are logged in for this session, but your sign-in could not be saved.",
     );
-    setFeedbackMessage("You are logged in.");
-    return { success: true };
+    showFeedback("You are logged in.");
+    return { success: true, role: account.role };
   };
 
   const handleLogout = () => {
@@ -247,7 +221,7 @@ function App() {
     setStorageMessage(
       removed ? "" : "You are logged out for this session, but the saved sign-in could not be removed.",
     );
-    setFeedbackMessage("You have been logged out.");
+    showFeedback("You have been logged out.");
   };
 
   const handleThemeToggle = () => {
@@ -257,34 +231,36 @@ function App() {
     setStorageMessage(
       saved ? "" : "The theme changed for this session, but could not be saved.",
     );
-    setFeedbackMessage(`${nextTheme === "dark" ? "Dark" : "Light"} theme enabled.`);
+    showFeedback(`${nextTheme === "dark" ? "Dark" : "Light"} theme enabled.`);
   };
 
   const handleSaveHotel = (hotelDetails) => {
-    const existingHotel = hotelDetails.id
-      ? hotels.find((hotel) => hotel.id === hotelDetails.id)
-      : null;
-    const nextHotels = hotelDetails.id
-      ? hotels.map((hotel) =>
-          hotel.id === hotelDetails.id
-            ? {
-                ...hotelDetails,
-                sellerEmail:
-                  existingHotel?.sellerEmail || currentUser?.email,
-              }
-            : hotel,
-        )
-      : [
-          ...hotels,
-          {
-            ...hotelDetails,
-            sellerEmail: currentUser?.email,
-            id: hotels.reduce(
-              (highestId, hotel) => Math.max(highestId, hotel.id),
-              0,
-            ) + 1,
-          },
-        ];
+    const canAddStay = currentUser && ["admin", "seller"].includes(currentUser.role);
+    if (!canAddStay) return;
+
+    let nextHotels;
+
+    // Editing replaces one hotel; adding creates a new ID and appends a hotel.
+    if (hotelDetails.id) {
+      const existingHotel = hotels.find((hotel) => hotel.id === hotelDetails.id);
+      if (!canManageHotel(currentUser, existingHotel)) return;
+
+      const updatedHotel = {
+        ...hotelDetails,
+        sellerEmail: existingHotel.sellerEmail || "",
+      };
+      nextHotels = hotels.map((hotel) =>
+        hotel.id === hotelDetails.id ? updatedHotel : hotel,
+      );
+    } else {
+      const newHotel = {
+        ...hotelDetails,
+        sellerEmail: currentUser.email,
+        id: getNextHotelId(hotels, bookings),
+      };
+      nextHotels = [...hotels, newHotel];
+    }
+
     setHotels(nextHotels);
     saveArray(
       "wanderstay-hotels",
@@ -292,12 +268,14 @@ function App() {
       setStorageMessage,
       "The stay was updated for this session, but could not be saved in this browser.",
     );
-    setFeedbackMessage(
+    showFeedback(
       hotelDetails.id ? "Stay updated." : "Stay added to the collection.",
     );
   };
 
   const handleDeleteHotel = (hotelId) => {
+    const hotel = hotels.find((item) => item.id === hotelId);
+    if (!canManageHotel(currentUser, hotel)) return;
     const nextHotels = hotels.filter((hotel) => hotel.id !== hotelId);
     setHotels(nextHotels);
     saveArray(
@@ -306,12 +284,25 @@ function App() {
       setStorageMessage,
       "The stay was removed for this session, but could not be saved in this browser.",
     );
-    setFeedbackMessage("Stay removed from the collection.");
+    showFeedback("Stay removed from the collection.");
+  };
+
+  const handleAssignHost = (hotelId, sellerEmail) => {
+    if (currentUser?.role !== "admin") return;
+    if (sellerEmail && !users.some((user) => user.email === sellerEmail && user.role === "seller")) return;
+    const nextHotels = hotels.map((hotel) =>
+      hotel.id === hotelId ? { ...hotel, sellerEmail } : hotel,
+    );
+    setHotels(nextHotels);
+    saveArray("wanderstay-hotels", nextHotels, setStorageMessage,
+      "The host assignment could not be saved in this browser.");
+    showFeedback("Stay host updated. Previous bookings keep their original host.");
   };
 
   const handleUserUpdate = (email, updates) => {
+    if (currentUser?.role !== "admin") return;
     if (email === currentUser?.email) {
-      setFeedbackMessage("Your own account role and status cannot be changed here.");
+      showFeedback("Your own account role and status cannot be changed here.");
       return;
     }
     const nextUsers = users.map((user) =>
@@ -324,17 +315,23 @@ function App() {
       setStorageMessage,
       "The account was updated for this session, but could not be saved in this browser.",
     );
-    setFeedbackMessage("Account updated.");
+    showFeedback("Account updated.");
   };
 
   const handleConfirmBooking = (bookingDetails) => {
-    const accountEmail = (
-      currentUser?.email || bookingDetails.email
-    ).trim().toLowerCase();
+    const hotel = hotels.find((item) => item.id === bookingDetails.hotel.id);
+    if (!hotel || !hotel.isAvailable || !hotel.availableRooms) {
+      showFeedback("This stay is no longer available.");
+      return;
+    }
     const booking = {
       ...bookingDetails,
-      accountEmail,
+      hotel: { ...hotel },
+      accountEmail: currentUser?.email || null,
       reference: createBookingReference(),
+      status: "PENDING",
+      createdAt: new Date().toISOString(),
+      statusHistory: [{ status: "PENDING", date: new Date().toISOString() }],
     };
     const nextBookings = [...bookings, booking];
     setBookings(nextBookings);
@@ -346,40 +343,41 @@ function App() {
       setStorageMessage,
       "This booking is shown for this session, but could not be saved in this browser.",
     );
-    setFeedbackMessage("Simulated booking created.");
+    showFeedback("Simulated booking created.");
+  };
+
+  const saveBookingStatus = (booking, status) => {
+    const updatedBooking = changeBookingStatus(booking, status);
+    if (updatedBooking === booking) return;
+    const nextBookings = bookings.map((item) =>
+      item.reference === booking.reference ? updatedBooking : item,
+    );
+    setBookings(nextBookings);
+    saveArray("wanderstay-bookings", nextBookings, setStorageMessage,
+      "The booking status could not be saved in this browser.");
+    showFeedback(`Booking updated to ${status.toLowerCase()}.`);
   };
 
   const handleCancelBooking = (reference) => {
-    const nextBookings = bookings.filter(
-      (booking) => booking.reference !== reference,
-    );
-    setBookings(nextBookings);
-    saveArray(
-      "wanderstay-bookings",
-      nextBookings,
-      setStorageMessage,
-      "The booking was removed for this session, but browser storage could not be updated.",
-    );
-    setFeedbackMessage("Booking removed.");
+    const booking = bookings.find((item) => item.reference === reference);
+    if (!booking || !isOwnBooking(currentUser, booking)) return;
+    saveBookingStatus(booking, "CANCELLED");
+  };
+
+  const handleBookingStatus = (reference, status) => {
+    const booking = bookings.find((item) => item.reference === reference);
+    if (!booking || !canManageBooking(currentUser, booking)) return;
+    saveBookingStatus(booking, status);
   };
 
   const handleOpenBooking = (hotel) => {
+    showFeedback("");
     setSelectedHotel(null);
     setBookingHotel(hotel);
   };
 
   return (
     <div className="app-shell" data-theme={theme}>
-      <a className="skip-link" href="/#stays">
-        Skip to hotel stays
-      </a>
-      <Navbar
-        bookingCount={userBookings.length}
-        currentUser={currentUser}
-        theme={theme}
-        onThemeToggle={handleThemeToggle}
-        onLogout={handleLogout}
-      />
       {feedbackMessage && (
         <div className="feedback-message" role="status" aria-live="polite">
           <span>{feedbackMessage}</span>
@@ -387,7 +385,7 @@ function App() {
             type="button"
             className="feedback-dismiss"
             aria-label="Dismiss message"
-            onClick={() => setFeedbackMessage("")}
+            onClick={() => showFeedback("")}
           >
             ×
           </button>
@@ -399,6 +397,14 @@ function App() {
         </p>
       )}
       <Routes>
+        <Route element={
+          <PublicLayout
+            currentUser={currentUser}
+            theme={theme}
+            onThemeToggle={handleThemeToggle}
+            onLogout={handleLogout}
+          />
+        }>
         <Route
           path="/"
           element={
@@ -412,7 +418,7 @@ function App() {
               onResetDates={handleResetDates}
               onOpenDetails={setSelectedHotel}
               onBook={handleOpenBooking}
-              onActionMessage={setFeedbackMessage}
+              onActionMessage={showFeedback}
             />
           }
         />
@@ -437,61 +443,62 @@ function App() {
           }
         />
         <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute user={currentUser}>
-              <UserDashboard user={currentUser} bookings={userBookings} />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/bookings"
-          element={
-            <ProtectedRoute user={currentUser}>
-              <MyBookings
-                bookings={userBookings}
-                onCancel={handleCancelBooking}
-              />
-            </ProtectedRoute>
-          }
-        />
-        <Route
           path="/profile"
           element={
             <ProtectedRoute user={currentUser}>
-              <ProfilePage user={currentUser} onLogout={handleLogout} />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute
-              user={currentUser}
-              allowedRoles={["admin", "seller"]}>
-              <AdminDashboard
-                hotels={hotels}
-                bookings={bookings}
-                users={users}
-                currentUser={currentUser}
-                onSaveHotel={handleSaveHotel}
-                onDeleteHotel={handleDeleteHotel}
-                onUserUpdate={handleUserUpdate}
-              />
+              <ProfilePage user={currentUser} bookings={userBookings} onLogout={handleLogout} />
             </ProtectedRoute>
           }
         />
         <Route path="*" element={<Link className="not-found-link" to="/">Return to stays</Link>} />
+        </Route>
+
+        <Route element={
+          <ProtectedRoute user={currentUser}>
+            <DashboardLayout user={currentUser} onLogout={handleLogout} />
+          </ProtectedRoute>
+        }>
+          <Route
+            path="/dashboard"
+            element={<UserDashboard user={currentUser} bookings={userBookings} />}
+          />
+          <Route
+            path="/bookings"
+            element={<MyBookings bookings={userBookings} onCancel={handleCancelBooking} />}
+          />
+          {[
+            { path: "/admin", view: "overview" },
+            { path: "/admin/stays", view: "stays" },
+            { path: "/admin/bookings", view: "bookings" },
+            { path: "/admin/users", view: "users" },
+          ].map(({ path, view }) => (
+            <Route
+              key={path}
+              path={path}
+              element={
+                <ProtectedRoute
+                  user={currentUser}
+                  allowedRoles={view === "users" ? ["admin"] : ["admin", "seller"]}
+                >
+                  <AdminDashboard
+                    key={view}
+                    view={view}
+                    hotels={hotels}
+                    bookings={bookings}
+                    users={users}
+                    currentUser={currentUser}
+                    onSaveHotel={handleSaveHotel}
+                    onDeleteHotel={handleDeleteHotel}
+                    onUserUpdate={handleUserUpdate}
+                    onAssignHost={handleAssignHost}
+                    onBookingStatus={handleBookingStatus}
+                  />
+                </ProtectedRoute>
+              }
+            />
+          ))}
+        </Route>
       </Routes>
-      <footer className="site-footer">
-        <Link className="brand" to="/">
-          Wanderstay
-        </Link>
-        <p>Discover thoughtfully chosen places to stay.</p>
-        <p className="simulation-notice">
-          Simulated bookings only. No real reservations or inventory are involved.
-        </p>
-      </footer>
       <BookingDialogs
         selectedHotel={selectedHotel}
         bookingHotel={bookingHotel}

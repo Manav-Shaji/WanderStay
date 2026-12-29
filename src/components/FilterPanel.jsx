@@ -55,7 +55,7 @@ function FilterPanel({
       {selectFields.map(([id, label, name, value, options]) => (
         <div className="filter-field" key={name}>
           <label htmlFor={id}>{label}</label>
-          <select
+          <select className="form-select"
             id={id}
             name={name}
             value={value}
@@ -79,7 +79,7 @@ function FilterPanel({
       {PRICE_FIELDS.map((field) => (
         <div className="filter-field" key={field.name}>
           <label htmlFor={field.id}>{field.label}</label>
-          <input
+          <input className="form-control"
             id={field.id}
             name={field.name}
             type="number"

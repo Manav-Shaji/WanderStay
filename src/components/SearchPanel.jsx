@@ -1,3 +1,5 @@
+import { CalendarDays, MapPin, SlidersHorizontal } from "lucide-react";
+
 function SearchPanel({
   search,
   checkIn,
@@ -14,8 +16,9 @@ function SearchPanel({
   return (
     <section className="search-panel" aria-label="Search destinations and dates">
       <div className="search-input-wrap">
-        <label htmlFor="destination-search">Where would you like to go?</label>
+        <label htmlFor="destination-search"><MapPin size={16} aria-hidden="true" /> Destination</label>
         <input
+          className="form-control"
           id="destination-search"
           name="search"
           type="search"
@@ -25,8 +28,9 @@ function SearchPanel({
         />
       </div>
       <div className="date-input-wrap">
-        <label htmlFor="listing-check-in">Check-in</label>
+        <label htmlFor="listing-check-in"><CalendarDays size={16} aria-hidden="true" /> Check-in</label>
         <input
+          className="form-control"
           id="listing-check-in"
           name="checkIn"
           type="date"
@@ -38,8 +42,9 @@ function SearchPanel({
         />
       </div>
       <div className="date-input-wrap">
-        <label htmlFor="listing-check-out">Check-out</label>
+        <label htmlFor="listing-check-out"><CalendarDays size={16} aria-hidden="true" /> Check-out</label>
         <input
+          className="form-control"
           id="listing-check-out"
           name="checkOut"
           type="date"
@@ -57,7 +62,7 @@ function SearchPanel({
         aria-controls="hotel-filters"
         onClick={onToggleFilters}
       >
-        {filtersOpen ? "Close filters" : "Filters"}
+        <SlidersHorizontal size={17} aria-hidden="true" /> {filtersOpen ? "Close filters" : "Filters"}
       </button>
       {dateValidationError && (
         <p

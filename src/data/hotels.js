@@ -16,7 +16,7 @@ const hotels = [
     featured: true,
     description: "Relaxing resort with tropical gardens and coastal views.",
     image:
-      "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-1.webp",
   },
   {
     id: 2,
@@ -34,7 +34,7 @@ const hotels = [
     isAvailable: true,
     description: "Convenient stay for business and city visits.",
     image:
-      "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-2.webp",
   },
   {
     id: 3,
@@ -53,7 +53,7 @@ const hotels = [
     featured: true,
     description: "A scenic retreat surrounded by tea plantations.",
     image:
-      "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-3.webp",
   },
   {
     id: 4,
@@ -71,7 +71,7 @@ const hotels = [
     isAvailable: true,
     description: "Stay close to Kerala backwaters and waterfront scenery.",
     image:
-      "https://images.unsplash.com/photo-1540541338287-41700207dee0?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-4.webp",
   },
   {
     id: 5,
@@ -90,7 +90,7 @@ const hotels = [
     featured: true,
     description: "Heritage-style accommodation with traditional decor.",
     image:
-      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-5.webp",
   },
   {
     id: 6,
@@ -108,7 +108,7 @@ const hotels = [
     isAvailable: true,
     description: "Modern resort near a popular beach area.",
     image:
-      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-6.webp",
   },
   {
     id: 7,
@@ -126,7 +126,7 @@ const hotels = [
     isAvailable: true,
     description: "Business-focused hotel with work-friendly facilities.",
     image:
-      "https://images.unsplash.com/photo-1564501049412-61c2a3083790?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-7.webp",
   },
   {
     id: 8,
@@ -144,7 +144,7 @@ const hotels = [
     isAvailable: true,
     description: "Cabin-style lodge surrounded by greenery.",
     image:
-      "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-8.webp",
   },
   {
     id: 9,
@@ -162,7 +162,7 @@ const hotels = [
     isAvailable: true,
     description: "Affordable accommodation for short stays.",
     image:
-      "https://images.unsplash.com/photo-1520256862855-398228c41684?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-9.webp",
   },
   {
     id: 10,
@@ -180,7 +180,7 @@ const hotels = [
     isAvailable: true,
     description: "Premium suites with city views and luxury amenities.",
     image:
-      "https://images.unsplash.com/photo-1564501049412-61c2a3083790?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-10.webp",
   },
   {
     id: 11,
@@ -198,7 +198,7 @@ const hotels = [
     isAvailable: true,
     description: "Peaceful hotel close to the river and outdoor activities.",
     image:
-      "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-11.webp",
   },
   {
     id: 12,
@@ -216,7 +216,7 @@ const hotels = [
     isAvailable: true,
     description: "Comfortable mountain resort with scenic views.",
     image:
-      "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-12.webp",
   },
   {
     id: 13,
@@ -234,7 +234,7 @@ const hotels = [
     isAvailable: true,
     description: "Boutique property with a peaceful garden setting.",
     image:
-      "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-13.webp",
   },
   {
     id: 14,
@@ -252,7 +252,7 @@ const hotels = [
     isAvailable: true,
     description: "Desert accommodation with cultural experiences.",
     image:
-      "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-14.webp",
   },
   {
     id: 15,
@@ -270,7 +270,7 @@ const hotels = [
     isAvailable: true,
     description: "Hotel with coastal views and easy city access.",
     image:
-      "https://images.unsplash.com/photo-1540541338287-41700207dee0?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-15.webp",
   },
   {
     id: 16,
@@ -288,7 +288,7 @@ const hotels = [
     isAvailable: true,
     description: "Friendly homestay with a local atmosphere.",
     image:
-      "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-16.webp",
   },
   {
     id: 17,
@@ -306,7 +306,7 @@ const hotels = [
     isAvailable: true,
     description: "Convenient overnight stay near the airport.",
     image:
-      "https://images.unsplash.com/photo-1564501049412-61c2a3083790?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-17.webp",
   },
   {
     id: 18,
@@ -324,7 +324,7 @@ const hotels = [
     isAvailable: true,
     description: "Private villa experience with island activities.",
     image:
-      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-18.webp",
   },
   {
     id: 19,
@@ -342,7 +342,7 @@ const hotels = [
     isAvailable: true,
     description: "Wellness-focused stay in a scenic hill location.",
     image:
-      "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-19.webp",
   },
   {
     id: 20,
@@ -360,7 +360,7 @@ const hotels = [
     isAvailable: true,
     description: "Family-friendly resort with facilities for children.",
     image:
-      "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=70",
+      "/stay-photos/stay-20.webp",
   },
 ];
 

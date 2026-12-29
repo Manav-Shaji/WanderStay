@@ -1,3 +1,4 @@
+import { CheckCircle2 } from "lucide-react";
 import { formatRupees } from "../utils/format.js";
 
 function BookingConfirmation({ booking, onClose }) {
@@ -9,8 +10,10 @@ function BookingConfirmation({ booking, onClose }) {
         aria-modal="true"
         aria-labelledby="confirmation-title"
       >
-        <p className="eyebrow">All set for your demo</p>
-        <h2 id="confirmation-title">Simulated booking complete</h2>
+        <span className="travel-confirm-icon"><CheckCircle2 size={36} aria-hidden="true" /></span>
+        <p className="eyebrow">Booking request received</p>
+        <h2 id="confirmation-title">Simulated booking request saved</h2>
+        <p>Status: Pending confirmation</p>
         <p>
           Reference: <strong>{booking.reference}</strong>
         </p>

@@ -31,7 +31,7 @@ function BookingField({
     <div className="form-field">
       <label htmlFor={id}>{label}</label>
       {options ? (
-        <select
+        <select className="form-select"
           id={id}
           name={name}
           value={value}
@@ -47,7 +47,7 @@ function BookingField({
           ))}
         </select>
       ) : (
-        <input
+        <input className="form-control"
           id={id}
           name={name}
           type={type}
@@ -298,6 +298,9 @@ function BookingForm({
 
   return (
     <BookingDialog hotel={hotel} onClose={onClose}>
+      {!currentUser && (
+        <p className="simulation-notice">Log in before booking to keep this request in your account history.</p>
+      )}
       <form className="booking-form" onSubmit={handleSubmit} noValidate>
         <BookingInputs
           hotel={hotel}

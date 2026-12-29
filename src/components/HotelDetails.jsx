@@ -1,4 +1,5 @@
 import { formatRupees } from "../utils/format.js";
+import { getPhotoLandmark, isIllustrativeStayPhoto, getIllustrativeStayPhoto } from "../data/destinationPhotos.js";
 
 function HotelDetails({ hotel, onClose, onBook }) {
   // This handler opens the booking form with the hotel shown in this detail view.
@@ -6,6 +7,7 @@ function HotelDetails({ hotel, onClose, onBook }) {
     onBook(hotel);
   };
 
+  const landmark = getPhotoLandmark(hotel);
   return (
     <div className="modal-layer">
       <section
@@ -24,9 +26,10 @@ function HotelDetails({ hotel, onClose, onBook }) {
         </button>
         <img
           className="detail-image"
-          src={hotel.image}
-          alt={`${hotel.name} in ${hotel.city}`}
+          src={hotel.image || getIllustrativeStayPhoto(hotel)}
+          alt={landmark ? `${landmark}, ${hotel.city}` : isIllustrativeStayPhoto(hotel) ? "Illustrative accommodation image" : `${hotel.name} in ${hotel.city}`}
         />
+        {landmark ? <p className="detail-photo-caption">Destination photo: {landmark}, {hotel.city}. Not a photo of the simulated property.</p> : isIllustrativeStayPhoto(hotel) && <p className="detail-photo-caption">AI-generated illustrative accommodation image for this simulated property.</p>}
         <div className="detail-content">
           <p className="eyebrow">{hotel.category}</p>
           <h2 id="hotel-details-title">{hotel.name}</h2>
