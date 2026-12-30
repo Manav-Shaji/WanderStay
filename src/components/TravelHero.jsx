@@ -6,7 +6,7 @@ function TravelHero({ hotel, onOpenDetails }) {
   return (
     <section className="travel-hero" aria-labelledby="home">
       {hotel && (
-        <img className="travel-hero-image" src={photo?.image || hotel.image} alt="" fetchPriority="high" />
+        <img className="travel-hero-image" src={photo?.image || hotel.image} alt="" fetchPriority="high" decoding="async" />
       )}
       <div className="travel-hero-copy">
         <span className="travel-hero-kicker"><Compass size={17} aria-hidden="true" /> DISCOVER INDIA, YOUR WAY</span>

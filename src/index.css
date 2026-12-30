@@ -1780,3 +1780,11 @@ select:focus-visible {
 .account-status-switch .form-check-input:disabled { cursor:not-allowed; opacity:.55; }
 .account-status-active { color:var(--accent-dark); font-weight:700; font-size:.8rem; }
 .account-status-inactive { color:var(--muted); font-weight:700; font-size:.8rem; }
+
+/* Feedback while a page is being downloaded. */
+.route-loading {
+  display: grid;
+  min-height: 45vh;
+  place-items: center;
+  color: inherit;
+}

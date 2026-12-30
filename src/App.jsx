@@ -1,22 +1,17 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import {
   Link,
   Outlet,
   Route,
   Routes,
 } from "react-router-dom";
-import AccountPage from "./components/AccountPage.jsx";
-import AdminDashboard from "./components/AdminDashboard.jsx";
 import BookingConfirmation from "./components/BookingConfirmation.jsx";
 import BookingForm from "./components/BookingForm.jsx";
 import DashboardLayout from "./components/DashboardLayout.jsx";
 import HotelDetails from "./components/HotelDetails.jsx";
 import HotelList from "./components/HotelList.jsx";
-import MyBookings from "./components/MyBookings.jsx";
 import PublicLayout from "./components/PublicLayout.jsx";
-import ProfilePage from "./components/ProfilePage.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-import UserDashboard from "./components/UserDashboard.jsx";
 import { loadHotels, isValidUser, isValidBooking } from "./utils/storedData.js";
 import {
   loadStoredArray,
@@ -31,6 +26,14 @@ import {
   isOwnBooking,
   changeBookingStatus,
 } from "./utils/bookings.js";
+
+
+// Load other pages only when the user opens them.
+const AccountPage = lazy(() => import("./components/AccountPage.jsx"));
+const AdminDashboard = lazy(() => import("./components/AdminDashboard.jsx"));
+const MyBookings = lazy(() => import("./components/MyBookings.jsx"));
+const ProfilePage = lazy(() => import("./components/ProfilePage.jsx"));
+const UserDashboard = lazy(() => import("./components/UserDashboard.jsx"));
 
 // Check old bookings too: deleting a stay must not let its ID be reused.
 function getNextHotelId(hotels, bookings) {
@@ -396,109 +399,111 @@ function App() {
           {storageMessage}
         </p>
       )}
-      <Routes>
-        <Route element={
-          <PublicLayout
-            currentUser={currentUser}
-            theme={theme}
-            onThemeToggle={handleThemeToggle}
-            onLogout={handleLogout}
+      <Suspense fallback={<div className="route-loading" role="status">Loading page...</div>}>
+        <Routes>
+          <Route element={
+            <PublicLayout
+              currentUser={currentUser}
+              theme={theme}
+              onThemeToggle={handleThemeToggle}
+              onLogout={handleLogout}
+            />
+          }>
+          <Route
+            path="/"
+            element={
+              <HotelList
+                hotels={hotels}
+                checkIn={checkIn}
+                checkOut={checkOut}
+                todayDate={todayDate}
+                dateValidationError={dateValidationError}
+                onDateChange={handleDateChange}
+                onResetDates={handleResetDates}
+                onOpenDetails={setSelectedHotel}
+                onBook={handleOpenBooking}
+                onActionMessage={showFeedback}
+              />
+            }
           />
-        }>
-        <Route
-          path="/"
-          element={
-            <HotelList
-              hotels={hotels}
-              checkIn={checkIn}
-              checkOut={checkOut}
-              todayDate={todayDate}
-              dateValidationError={dateValidationError}
-              onDateChange={handleDateChange}
-              onResetDates={handleResetDates}
-              onOpenDetails={setSelectedHotel}
-              onBook={handleOpenBooking}
-              onActionMessage={showFeedback}
-            />
-          }
-        />
-        <Route
-          path="/login"
-          element={
-            <AccountPage
-              mode="login"
-              onLogin={handleLogin}
-              onRegister={handleRegister}
-            />
-          }
-        />
-        <Route
-          path="/register"
-          element={
-            <AccountPage
-              mode="register"
-              onLogin={handleLogin}
-              onRegister={handleRegister}
-            />
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute user={currentUser}>
-              <ProfilePage user={currentUser} bookings={userBookings} onLogout={handleLogout} />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<Link className="not-found-link" to="/">Return to stays</Link>} />
-        </Route>
+          <Route
+            path="/login"
+            element={
+              <AccountPage
+                mode="login"
+                onLogin={handleLogin}
+                onRegister={handleRegister}
+              />
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <AccountPage
+                mode="register"
+                onLogin={handleLogin}
+                onRegister={handleRegister}
+              />
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute user={currentUser}>
+                <ProfilePage user={currentUser} bookings={userBookings} onLogout={handleLogout} />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Link className="not-found-link" to="/">Return to stays</Link>} />
+          </Route>
 
-        <Route element={
-          <ProtectedRoute user={currentUser}>
-            <DashboardLayout user={currentUser} onLogout={handleLogout} />
-          </ProtectedRoute>
-        }>
-          <Route
-            path="/dashboard"
-            element={<UserDashboard user={currentUser} bookings={userBookings} />}
-          />
-          <Route
-            path="/bookings"
-            element={<MyBookings bookings={userBookings} onCancel={handleCancelBooking} />}
-          />
-          {[
-            { path: "/admin", view: "overview" },
-            { path: "/admin/stays", view: "stays" },
-            { path: "/admin/bookings", view: "bookings" },
-            { path: "/admin/users", view: "users" },
-          ].map(({ path, view }) => (
+          <Route element={
+            <ProtectedRoute user={currentUser}>
+              <DashboardLayout user={currentUser} onLogout={handleLogout} />
+            </ProtectedRoute>
+          }>
             <Route
-              key={path}
-              path={path}
-              element={
-                <ProtectedRoute
-                  user={currentUser}
-                  allowedRoles={view === "users" ? ["admin"] : ["admin", "seller"]}
-                >
-                  <AdminDashboard
-                    key={view}
-                    view={view}
-                    hotels={hotels}
-                    bookings={bookings}
-                    users={users}
-                    currentUser={currentUser}
-                    onSaveHotel={handleSaveHotel}
-                    onDeleteHotel={handleDeleteHotel}
-                    onUserUpdate={handleUserUpdate}
-                    onAssignHost={handleAssignHost}
-                    onBookingStatus={handleBookingStatus}
-                  />
-                </ProtectedRoute>
-              }
+              path="/dashboard"
+              element={<UserDashboard user={currentUser} bookings={userBookings} />}
             />
-          ))}
-        </Route>
-      </Routes>
+            <Route
+              path="/bookings"
+              element={<MyBookings bookings={userBookings} onCancel={handleCancelBooking} />}
+            />
+            {[
+              { path: "/admin", view: "overview" },
+              { path: "/admin/stays", view: "stays" },
+              { path: "/admin/bookings", view: "bookings" },
+              { path: "/admin/users", view: "users" },
+            ].map(({ path, view }) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <ProtectedRoute
+                    user={currentUser}
+                    allowedRoles={view === "users" ? ["admin"] : ["admin", "seller"]}
+                  >
+                    <AdminDashboard
+                      key={view}
+                      view={view}
+                      hotels={hotels}
+                      bookings={bookings}
+                      users={users}
+                      currentUser={currentUser}
+                      onSaveHotel={handleSaveHotel}
+                      onDeleteHotel={handleDeleteHotel}
+                      onUserUpdate={handleUserUpdate}
+                      onAssignHost={handleAssignHost}
+                      onBookingStatus={handleBookingStatus}
+                    />
+                  </ProtectedRoute>
+                }
+              />
+            ))}
+          </Route>
+        </Routes>
+      </Suspense>
       <BookingDialogs
         selectedHotel={selectedHotel}
         bookingHotel={bookingHotel}

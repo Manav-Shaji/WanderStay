@@ -28,6 +28,7 @@ function HotelDetails({ hotel, onClose, onBook }) {
           className="detail-image"
           src={hotel.image || getIllustrativeStayPhoto(hotel)}
           alt={landmark ? `${landmark}, ${hotel.city}` : isIllustrativeStayPhoto(hotel) ? "Illustrative accommodation image" : `${hotel.name} in ${hotel.city}`}
+          decoding="async"
         />
         {landmark ? <p className="detail-photo-caption">Destination photo: {landmark}, {hotel.city}. Not a photo of the simulated property.</p> : isIllustrativeStayPhoto(hotel) && <p className="detail-photo-caption">AI-generated illustrative accommodation image for this simulated property.</p>}
         <div className="detail-content">

@@ -15,7 +15,7 @@ function DestinationSection({ hotels, destinations, showAll, onToggleAll, onChoo
           const photo = getDestinationPhoto(city);
           return (
             <button type="button" className="travel-destination card" key={city} onClick={() => onChoose(city)}>
-              <img src={photo?.image || stays[0].image} alt="" loading="lazy" />
+              <img src={photo?.thumbnail || photo?.image || stays[0].image} alt="" loading="lazy" decoding="async" />
               <span>
                 <strong><MapPin size={15} aria-hidden="true" /> {city}</strong>
                 {photo && <small className="destination-landmark">{photo.landmark}</small>}

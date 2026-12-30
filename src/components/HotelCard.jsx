@@ -48,7 +48,7 @@ function HotelCard({
     <article className="hotel-card card">
       <div className="hotel-image-wrap">
         <button className="hotel-photo-button" type="button" onClick={handleDetailsClick} aria-label={`View ${hotel.name} details`}>
-          <img src={imageSource} alt={illustrativePhoto ? "Illustrative accommodation image" : ""} loading="lazy" onError={handleImageError} />
+          <img src={imageSource} alt={illustrativePhoto ? "Illustrative accommodation image" : ""} loading="lazy" onError={handleImageError} decoding="async" />
         </button>
         <button
           className={`favorite-button${isFavorite ? " is-favorite" : ""}`}
